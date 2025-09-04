@@ -34,7 +34,27 @@ int main() {
         printf("Output: %s\n", buf);
     }
 
-    system("mosquitto_pub -h 192.168.7.1 -t \"sensors/temperature\" -m \"25.3\"");
+    char cmd[256];
+
+    // Extract temperature after [0]
+    char *pos = strstr(buf, "[0]");
+    char temp = 0;
+    if (pos) 
+    {
+        pos += 3; // skip [0]
+        while (*pos == ' ' || *pos == '\t') pos++;
+        if (sscanf(pos, "%c", &temp) != 1) {
+            fprintf(stderr, "Failed to parse temperature\n");
+        }
+    } 
+    else 
+    {
+        fprintf(stderr, "Marker [0] not found\n");
+    }
+
+    snprintf(cmd, sizeof(cmd), "mosquitto_pub -h 192.168.7.1 -t \"sensors/temperature\" -m \"%c\"", temp);
+
+    system(cmd);
 
     kill(pid, SIGTERM);
     waitpid(pid, NULL, 0);
