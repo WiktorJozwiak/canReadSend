@@ -43,7 +43,7 @@ int main() {
     {
         pos += 3; // skip [0]
         while (*pos == ' ' || *pos == '\t') pos++;
-        if (sscanf(pos, "%s", &temp) != 1) {
+        if (sscanf(pos, "%hd", &temp) != 1) {
             fprintf(stderr, "Failed to parse temperature\n");
         }
     } 
@@ -52,7 +52,7 @@ int main() {
         fprintf(stderr, "Marker [0] not found\n");
     }
 
-    snprintf(cmd, sizeof(cmd), "mosquitto_pub -h 192.168.7.1 -t \"sensors/temperature\" -m \"%s\"", temp);
+    snprintf(cmd, sizeof(cmd), "mosquitto_pub -h 192.168.7.1 -t \"sensors/temperature\" -m \"%hd\"", temp);
 
     system(cmd);
 
