@@ -1,0 +1,42 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <pty.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <signal.h>
+
+int main() {
+    int master_fd;
+    pid_t pid;
+    char buf[1024];
+
+    // Open a pseudo-terminal
+    pid = forkpty(&master_fd, NULL, NULL, NULL);
+    if (pid == 0) {
+        // Child: run canopend
+        execlp("canopend", "canopend", "can0", "-i", "1", "-c", "stdio", NULL);
+        perror("execlp failed");
+        return 1;
+    }
+
+    // Parent: wait a bit for canopend to initialize
+    sleep(1);
+
+    // Send SDO read command
+    write(master_fd, "10 read 0x2050 0\n", strlen("10 read 0x2050 0\n"));
+
+    sleep(1);
+    // Read output
+    ssize_t n = read(master_fd, buf, sizeof(buf)-1);
+    if (n > 0) {
+        buf[n] = '\0';
+        printf("Output: %s\n", buf);
+    }
+
+    system("mosquitto_pub -h 192.168.7.1 -t \"sensors/temperature\" -m \"25.3\"");
+
+    kill(pid, SIGTERM);
+    waitpid(pid, NULL, 0);
+    return 0;
+}
