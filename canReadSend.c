@@ -38,12 +38,12 @@ int main() {
 
     // Extract temperature after [0]
     char *pos = strstr(buf, "[0]");
-    char temp = 0;
+    short temp = 0;
     if (pos) 
     {
         pos += 3; // skip [0]
         while (*pos == ' ' || *pos == '\t') pos++;
-        if (sscanf(pos, "%c", &temp) != 1) {
+        if (sscanf(pos, "%s", &temp) != 1) {
             fprintf(stderr, "Failed to parse temperature\n");
         }
     } 
@@ -52,7 +52,7 @@ int main() {
         fprintf(stderr, "Marker [0] not found\n");
     }
 
-    snprintf(cmd, sizeof(cmd), "mosquitto_pub -h 192.168.7.1 -t \"sensors/temperature\" -m \"%c\"", temp);
+    snprintf(cmd, sizeof(cmd), "mosquitto_pub -h 192.168.7.1 -t \"sensors/temperature\" -m \"%s\"", temp);
 
     system(cmd);
 
