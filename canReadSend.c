@@ -44,10 +44,17 @@ int main() {
         {
             pos += 3; // skip [0]
             while (*pos == ' ' || *pos == '\t') pos++;
-            if (sscanf(pos, "%hd", &temp) != 1) {
-                fprintf(stderr, "Failed to parse temperature\n");
+
+            unsigned int val;
+            if (sscanf(pos, "%x", &val) == 1) 
+            {   // parse as hex
+                temp = (int16_t)val;              // cast to signed 16-bit
+                printf("Parsed temp: %d\n", temp);
+            } 
+            else 
+            {
+                printf("Failed to parse temperature\n");
             }
-        } 
         else 
         {
             fprintf(stderr, "Marker [0] not found\n");
