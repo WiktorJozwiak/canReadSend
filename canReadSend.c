@@ -6,7 +6,8 @@
 #include <sys/wait.h>
 #include <signal.h>
 
-int main() {
+int main() 
+{
     int master_fd;
     pid_t pid;
     char buf[1024];
@@ -55,6 +56,7 @@ int main() {
             {
                 printf("Failed to parse temperature\n");
             }
+        }    
         else 
         {
             fprintf(stderr, "Marker [0] not found\n");
